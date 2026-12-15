@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8211
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.mechassemblylinecoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8211")
+  (:iri-base "https://itonami.cloud/ns/mech-assembly-line-coordination#")
+
+  (class :mech-assembly-line-coordination/AssemblyLineSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/scheduleId)
+    (:required [:mech-assembly-line-coordination/scheduleId :mech-assembly-line-coordination/lineDesignation :mech-assembly-line-coordination/startTimestamp :mech-assembly-line-coordination/endTimestamp :mech-assembly-line-coordination/totalWorkstations :mech-assembly-line-coordination/governorApprovalRequired :mech-assembly-line-coordination/policyId])
+    (:invariant "Every AssemblyLineSchedule with governorApprovalRequired=true must have a corresponding AuditLedgerEntry with actorNodeId=:govern before rea")
+    (:meaning "Enforces that no assembly line schedule can be committed without passing through the :govern node in the actor state graph."))
+
+  (class :mech-assembly-line-coordination/CrewTaskRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/taskId)
+    (:required [:mech-assembly-line-coordination/taskId :mech-assembly-line-coordination/assignedAssemblerId :mech-assembly-line-coordination/taskDescription :mech-assembly-line-coordination/estimatedDurationMinutes :mech-assembly-line-coordination/completionStatus :mech-assembly-line-coordination/lastUpdated :mech-assembly-line-coordination/scheduleId])
+    (:invariant "No CrewTaskRecord may be assigned when the latest PhysaiMeasurementRecord for the relevant workstation falls below the workerSafetyThreshold")
+    (:meaning "Guarantees that worker-safety thresholds defined in governor policies are never bypassed by task assignment."))
+
+  (class :mech-assembly-line-coordination/SupplyCoordinationOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/orderId)
+    (:required [:mech-assembly-line-coordination/orderId :mech-assembly-line-coordination/partNumber :mech-assembly-line-coordination/quantityRequired :mech-assembly-line-coordination/deliveryWindowStart :mech-assembly-line-coordination/deliveryWindowEnd :mech-assembly-line-coordination/logisticsPriority :mech-assembly-line-coordination/taskId])
+    (:invariant "Once an AuditLedgerEntry has isImmutable=true, no subsequent action may modify its properties or append a conflicting entry for the same act")
+    (:meaning "Ensures the audit trail is tamper-evident and append-only per ADR-2607121000."))
+
+  (class :mech-assembly-line-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/ledgerEntryId)
+    (:required [:mech-assembly-line-coordination/ledgerEntryId :mech-assembly-line-coordination/actorNodeId :mech-assembly-line-coordination/decisionOutcome :mech-assembly-line-coordination/governorSignature :mech-assembly-line-coordination/recordedAt :mech-assembly-line-coordination/isImmutable :mech-assembly-line-coordination/scheduleId])
+    (:invariant "Every SupplyCoordinationOrder must have deliveryWindowStart < deliveryWindowEnd, and the logisticsPriority must be in the range [0.0, 1.0].")
+    (:meaning "Prevents logistics coordination from scheduling deliveries outside acceptable windows."))
+
+  (class :mech-assembly-line-coordination/MechAssemblyCoordGovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/policyId)
+    (:required [:mech-assembly-line-coordination/policyId :mech-assembly-line-coordination/policyName :mech-assembly-line-coordination/workerSafetyThreshold :mech-assembly-line-coordination/industrialContinuityFloor :mech-assembly-line-coordination/enforcementLevel :mech-assembly-line-coordination/lastModified :mech-assembly-line-coordination/measurementId])
+    (:invariant "The count of CrewTaskRecords with completionStatus in {pending, in-progress} for any active AssemblyLineSchedule must be >= the industrialCo")
+    (:meaning "Maintains minimum crew coverage to ensure the assembly line does not halt unexpectedly."))
+
+  (class :mech-assembly-line-coordination/PhysaiMeasurementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mech-assembly-line-coordination/DomainGovernedArtifact])
+    (:primary-key :mech-assembly-line-coordination/measurementId)
+    (:required [:mech-assembly-line-coordination/measurementId :mech-assembly-line-coordination/sensorNodeId :mech-assembly-line-coordination/measuredValue :mech-assembly-line-coordination/unitOfMeasure :mech-assembly-line-coordination/capturedAt :mech-assembly-line-coordination/isCalibrated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical-AI measurement captured by the physai_measure.py script, providing empirical data for governor evaluation."))
+
+  (relation :mech-assembly-line-coordination/scheduleContainsTask
+    (:from :mech-assembly-line-coordination/AssemblyLineSchedule)
+    (:to :mech-assembly-line-coordination/CrewTaskRecord)
+    (:foreign-key :mech-assembly-line-coordination/scheduleId))
+
+  (relation :mech-assembly-line-coordination/taskRequiresSupply
+    (:from :mech-assembly-line-coordination/CrewTaskRecord)
+    (:to :mech-assembly-line-coordination/SupplyCoordinationOrder)
+    (:foreign-key :mech-assembly-line-coordination/taskId))
+
+  (relation :mech-assembly-line-coordination/governorPolicyGatesSchedule
+    (:from :mech-assembly-line-coordination/MechAssemblyCoordGovernorPolicy)
+    (:to :mech-assembly-line-coordination/AssemblyLineSchedule)
+    (:foreign-key :mech-assembly-line-coordination/policyId))
+
+  (relation :mech-assembly-line-coordination/actorNodeProducesLedgerEntry
+    (:from :mech-assembly-line-coordination/AssemblyLineSchedule)
+    (:to :mech-assembly-line-coordination/AuditLedgerEntry)
+    (:foreign-key :mech-assembly-line-coordination/scheduleId))
+
+  (relation :mech-assembly-line-coordination/physaiMeasurementInformsGovernor
+    (:from :mech-assembly-line-coordination/PhysaiMeasurementRecord)
+    (:to :mech-assembly-line-coordination/MechAssemblyCoordGovernorPolicy)
+    (:foreign-key :mech-assembly-line-coordination/measurementId))
+
+  (action :mech-assembly-line-coordination/commit-assembly-line-schedule
+    (:target :mech-assembly-line-coordination/AssemblyLineSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Commits a proposed assembly line schedule after governor approval, transitioning the schedule state to :committed in the actor graph."))
+
+  (action :mech-assembly-line-coordination/assign-crew-task
+    (:target :mech-assembly-line-coordination/CrewTaskRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns a specific assembler to a crew task record and sets the completion status to in-progress."))
+
+  (action :mech-assembly-line-coordination/escalate-supply-order
+    (:target :mech-assembly-line-coordination/SupplyCoordinationOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a supply coordination order for governor review when delivery windows are at risk of violation."))
+
+  (action :mech-assembly-line-coordination/seal-audit-ledger-entry
+    (:target :mech-assembly-line-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies an immutable seal to an audit ledger entry, preventing further modification and recording the governor signature."))
+
+  (action :mech-assembly-line-coordination/update-governor-policy
+    (:target :mech-assembly-line-coordination/MechAssemblyCoordGovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates worker-safety thresholds or industrial-continuity floors in a governor policy, triggering re-evaluation of active schedules."))
+
+  (action :mech-assembly-line-coordination/record-physai-measurement
+    (:target :mech-assembly-line-coordination/PhysaiMeasurementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingests a new physical-AI measurement from the physai_measure.py script into the ontology for governor evaluation."))
+
+)
