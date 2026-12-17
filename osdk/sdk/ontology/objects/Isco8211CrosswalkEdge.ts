@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MechAssemblyCoordGovernorPolicy } from './MechAssemblyCoordGovernorPolicy.js';
+import type { Isco8211ConceptNode } from './Isco8211ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PhysaiMeasurementRecord {
+export namespace Isco8211CrosswalkEdge {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCalibrated'
-    | 'measuredValue'
-    | 'measurementId'
-    | 'sensorNodeId'
-    | 'unitOfMeasure'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly informingMeasurements: MechAssemblyCoordGovernorPolicy.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isco8211ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -68,33 +82,33 @@ export namespace PhysaiMeasurementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsCalibrated'
+     *   display name: 'MappingRelation'
      */
-    readonly isCalibrated: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredValue'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredValue: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasurementId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly measurementId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SensorNodeId'
+     *   display name: 'TargetConceptCode'
      */
-    readonly sensorNodeId: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitOfMeasure'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly unitOfMeasure: $PropType['string'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace PhysaiMeasurementRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PhysaiMeasurementRecord, PhysaiMeasurementRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco8211CrosswalkEdge, Isco8211CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhysaiMeasurementRecord.Props = keyof PhysaiMeasurementRecord.Props,
-  > = $Osdk.Instance<PhysaiMeasurementRecord, OPTIONS, K>;
+    K extends keyof Isco8211CrosswalkEdge.Props = keyof Isco8211CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco8211CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhysaiMeasurementRecord.Props = keyof PhysaiMeasurementRecord.Props,
+    K extends keyof Isco8211CrosswalkEdge.Props = keyof Isco8211CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PhysaiMeasurementRecord extends $ObjectTypeDefinition {
+export interface Isco8211CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PhysaiMeasurementRecord';
-  primaryKeyApiName: 'measurementId';
+  apiName: 'Isco8211CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PhysaiMeasurementRecord.ObjectSet;
-    props: PhysaiMeasurementRecord.Props;
-    linksType: PhysaiMeasurementRecord.Links;
-    strictProps: PhysaiMeasurementRecord.StrictProps;
-    requiredProps: 'measurementId';
-    apiName: 'PhysaiMeasurementRecord';
-    description: 'A physical-AI measurement captured by the physai_measure.py script, providing empirical data for governor evaluation.';
-    displayName: 'Physai Measurement Record';
+    objectSet: Isco8211CrosswalkEdge.ObjectSet;
+    props: Isco8211CrosswalkEdge.Props;
+    linksType: Isco8211CrosswalkEdge.Links;
+    strictProps: Isco8211CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco8211CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-8211 concepts to external registries.';
+    displayName: 'ISCO-8211 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,42 @@ export interface PhysaiMeasurementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      informingMeasurements: $ObjectMetadata.Link<MechAssemblyCoordGovernorPolicy, true>;
+      sourceConcept: $ObjectMetadata.Link<Isco8211ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'measurementId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +217,33 @@ export interface PhysaiMeasurementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCalibrated'
+       *   display name: 'MappingRelation'
        */
-      isCalibrated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredValue'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasurementId'
+       *   display name: 'RepositoryAnchorId'
        */
-      measurementId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SensorNodeId'
+       *   display name: 'TargetConceptCode'
        */
-      sensorNodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitOfMeasure'
+       *   display name: 'TargetSchemeCode'
        */
-      unitOfMeasure: $PropertyDef<'string', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface PhysaiMeasurementRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.PhysaiMeasurementRecord';
+    rid: 'ri.Isco8211CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'measurementId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PhysaiMeasurementRecord = {
+export const Isco8211CrosswalkEdge = {
   type: 'object',
-  apiName: 'PhysaiMeasurementRecord',
+  apiName: 'Isco8211CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'measurementId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PhysaiMeasurementRecord',
+    rid: 'ri.Isco8211CrosswalkEdge',
   },
-} satisfies PhysaiMeasurementRecord & { internalDoNotUseMetadata: { rid: string } } as PhysaiMeasurementRecord;
+} satisfies Isco8211CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco8211CrosswalkEdge;
